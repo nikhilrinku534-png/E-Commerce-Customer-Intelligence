@@ -1,6 +1,6 @@
 # 🛒 E-Commerce Sales Analysis & Customer Intelligence System
 
-An end-to-end Data Science & Machine Learning solution built on the **UCI Online Retail Dataset (541,909 transactions)** to uncover revenue drivers, segment customers using **RFM + K-Means Clustering**, generate product recommendations via **FP-Growth Market Basket Analysis**, and serve live insights through an interactive **Streamlit Web Application**.
+An end-to-end Data Science & Machine Learning solution built on the **UCI Online Retail Dataset (541,909 transactions)** to uncover revenue drivers, segment customers using **RFM + K-Means Clustering**, generate product recommendations via **FP-Growth Market Basket Analysis**, and serve live insights through a **Flask REST API + React & Tailwind CSS Web Application**.
 
 ---
 
@@ -37,6 +37,29 @@ E-Commerce-Customer-Intelligence/
 │   ├── 04_rfm_segmentation.ipynb
 │   └── 05_market_basket.ipynb
 ├── reports/                      # Exported interactive Plotly HTML charts
-├── app.py                        # Multi-tab Streamlit web application
+├── backend/
+│   └── app.py                    # Flask REST API & ML inference service
+├── frontend/                     # React + Vite + Tailwind CSS application
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── src/
 ├── requirements.txt
 └── README.md
+```
+
+---
+
+## 🚀 Running Locally
+
+1. **Start the Python Flask API** (serves `/api/*` on port `5000`):
+   ```bash
+   pip install -r requirements.txt
+   python backend/app.py
+   ```
+2. **Start the React + Tailwind CSS Frontend** (requires Node.js 18+):
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open `http://localhost:5173` in your browser (Vite proxies `/api` requests to `http://127.0.0.1:5000`).

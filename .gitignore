@@ -3,3 +3,5 @@ data/cleaned_retail.csv
 __pycache__/
 .ipynb_checkpoints/
 .vscode/
+frontend/node_modules/
+frontend/dist/

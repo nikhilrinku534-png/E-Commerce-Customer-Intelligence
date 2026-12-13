@@ -3,5 +3,6 @@ numpy
 scikit-learn
 mlxtend
 plotly
-streamlit
 joblib
+flask
+flask-cors
