@@ -1,0 +1,11 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+notebooks/
+reports/
+data/OnlineRetail.csv
+data/cleaned_retail.csv
+README.md
