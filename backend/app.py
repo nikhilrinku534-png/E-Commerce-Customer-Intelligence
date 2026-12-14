@@ -1,6 +1,7 @@
 """Flask REST API backend for E-Commerce Customer Intelligence."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import Any
 
@@ -53,10 +54,28 @@ DAY_ORDER = [
 ]
 
 
+def _resolve_retail_dataset() -> Path:
+    """Return the cleaned retail dataset path, falling back to the gzipped copy."""
+    for candidate in (DATA_DIR / "cleaned_retail.csv", DATA_DIR / "cleaned_retail.csv.gz"):
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        f"Expected cleaned_retail.csv or cleaned_retail.csv.gz in {DATA_DIR}"
+    )
+
+
+def _parse_cors_origins() -> str | list[str]:
+    """Parse allowed CORS origins from CORS_ORIGINS env var."""
+    raw = os.environ.get("CORS_ORIGINS", "*").strip()
+    if not raw or raw == "*":
+        return "*"
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+
+
 @lru_cache(maxsize=1)
 def load_resources() -> dict[str, Any]:
     """Load datasets and trained ML artifacts once and cache in memory."""
-    retail_df = pd.read_csv(DATA_DIR / "cleaned_retail.csv")
+    retail_df = pd.read_csv(_resolve_retail_dataset())
     rfm_df = pd.read_csv(DATA_DIR / "customer_segments.csv")
     rules_df = pd.read_csv(DATA_DIR / "association_rules.csv")
     kmeans = joblib.load(MODELS_DIR / "kmeans_rfm.pkl")
@@ -85,7 +104,7 @@ def create_app() -> Flask:
     """Create and configure the Flask application."""
     static_folder = str(FRONTEND_DIST_DIR) if FRONTEND_DIST_DIR.exists() else None
     app = Flask(__name__, static_folder=static_folder, static_url_path="")
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    CORS(app, resources={r"/api/*": {"origins": _parse_cors_origins()}})
 
     @app.get("/api/health")
     def health():
@@ -467,4 +486,6 @@ def create_app() -> Flask:
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", "5000"))
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)

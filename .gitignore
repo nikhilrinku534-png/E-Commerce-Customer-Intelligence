@@ -1,7 +1,12 @@
 data/OnlineRetail.csv
-data/cleaned_retail.csv
 __pycache__/
+*.pyc
 .ipynb_checkpoints/
 .vscode/
+.env
+.env.*.local
 frontend/node_modules/
 frontend/dist/
+frontend/.env
+frontend/.env.*.local
+.vercel

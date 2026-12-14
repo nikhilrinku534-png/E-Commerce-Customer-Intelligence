@@ -38,12 +38,19 @@ E-Commerce-Customer-Intelligence/
 │   └── 05_market_basket.ipynb
 ├── reports/                      # Exported interactive Plotly HTML charts
 ├── backend/
-│   └── app.py                    # Flask REST API & ML inference service
+│   ├── __init__.py
+│   ├── app.py                    # Flask REST API & ML inference service
+│   └── requirements.txt          # Production backend Python dependencies
 ├── frontend/                     # React + Vite + Tailwind CSS application
 │   ├── package.json
 │   ├── tailwind.config.js
+│   ├── vercel.json               # Vercel SPA & Vite build config
+│   ├── .env.example
 │   └── src/
-├── requirements.txt
+├── Dockerfile                    # Production Gunicorn container for backend API
+├── render.yaml                   # Render Docker web service blueprint
+├── requirements.txt              # Full dev + notebook Python dependencies
+├── vercel.json                   # Root Vercel config targeting frontend/
 └── README.md
 ```
 
@@ -56,10 +63,21 @@ E-Commerce-Customer-Intelligence/
    pip install -r requirements.txt
    python backend/app.py
    ```
-2. **Start the React + Tailwind CSS Frontend** (requires Node.js 18+):
+2. **Start the React + Tailwind CSS Frontend** (requires Node.js 20.19+ or 22.12+):
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
    Open `http://localhost:5173` in your browser (Vite proxies `/api` requests to `http://127.0.0.1:5000`).
+
+---
+
+## ☁️ Production Deployment (Option A: Vercel + Docker Backend)
+
+1. **Deploy the Flask Backend Container (Render / Railway / Fly.io):**
+   * Use the root `Dockerfile` (or `render.yaml` for Render Blueprints), which installs `backend/requirements.txt`, starts Gunicorn on `$PORT`, and exposes `/api/health`.
+   * Set `CORS_ORIGINS` (e.g. `https://your-app.vercel.app`, or `*` initially).
+2. **Deploy the React Frontend on Vercel:**
+   * Import the repository on Vercel (either set **Root Directory** to `frontend`, or leave at root where `vercel.json` handles building `frontend/`).
+   * Add environment variable `VITE_API_BASE_URL` pointing to your deployed backend URL (e.g. `https://ecommerce-intelligence-api.onrender.com`, no trailing slash).
