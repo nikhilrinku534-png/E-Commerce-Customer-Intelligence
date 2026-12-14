@@ -37,20 +37,25 @@ E-Commerce-Customer-Intelligence/
 │   ├── 04_rfm_segmentation.ipynb
 │   └── 05_market_basket.ipynb
 ├── reports/                      # Exported interactive Plotly HTML charts
+├── api/
+│   └── index.py                  # Vercel Python serverless WSGI entrypoint
 ├── backend/
 │   ├── __init__.py
 │   ├── app.py                    # Flask REST API & ML inference service
-│   └── requirements.txt          # Production backend Python dependencies
+│   └── requirements.txt          # Docker backend Python dependencies (incl. gunicorn)
 ├── frontend/                     # React + Vite + Tailwind CSS application
 │   ├── package.json
 │   ├── tailwind.config.js
-│   ├── vercel.json               # Vercel SPA & Vite build config
+│   ├── vercel.json               # Standalone frontend Vercel config
 │   ├── .env.example
 │   └── src/
+├── .python-version               # Target Python 3.12 runtime for Vercel
+├── .vercelignore                 # Excludes raw data, notebooks & reports on Vercel CLI deploys
 ├── Dockerfile                    # Production Gunicorn container for backend API
 ├── render.yaml                   # Render Docker web service blueprint
-├── requirements.txt              # Full dev + notebook Python dependencies
-├── vercel.json                   # Root Vercel config targeting frontend/
+├── requirements.txt              # Vercel serverless runtime Python dependencies
+├── requirements-notebooks.txt    # Additional notebook dependencies (mlxtend, plotly)
+├── vercel.json                   # Full-stack Vercel config (Vite frontend + Python API)
 └── README.md
 ```
 
@@ -63,6 +68,7 @@ E-Commerce-Customer-Intelligence/
    pip install -r requirements.txt
    python backend/app.py
    ```
+   *(To run the Jupyter notebooks as well, run `pip install -r requirements-notebooks.txt`.)*
 2. **Start the React + Tailwind CSS Frontend** (requires Node.js 20.19+ or 22.12+):
    ```bash
    cd frontend
@@ -73,11 +79,10 @@ E-Commerce-Customer-Intelligence/
 
 ---
 
-## ☁️ Production Deployment (Option A: Vercel + Docker Backend)
+## ☁️ Production Deployment (Full-Stack on Vercel)
 
-1. **Deploy the Flask Backend Container (Render / Railway / Fly.io):**
-   * Use the root `Dockerfile` (or `render.yaml` for Render Blueprints), which installs `backend/requirements.txt`, starts Gunicorn on `$PORT`, and exposes `/api/health`.
-   * Set `CORS_ORIGINS` (e.g. `https://your-app.vercel.app`, or `*` initially).
-2. **Deploy the React Frontend on Vercel:**
-   * Import the repository on Vercel (either set **Root Directory** to `frontend`, or leave at root where `vercel.json` handles building `frontend/`).
-   * Add environment variable `VITE_API_BASE_URL` pointing to your deployed backend URL (e.g. `https://ecommerce-intelligence-api.onrender.com`, no trailing slash).
+1. In **Vercel Dashboard → Project Settings → Build & Deployment**, ensure **Root Directory** is **empty / `.`** (repository root) and **Node.js Version** is `20.x` or `22.x`.
+2. Leave `VITE_API_BASE_URL` unset so frontend calls use same-origin `/api/*` routed to `api/index.py` via root `vercel.json`.
+3. Push to `main` (or run `vercel --prod` from the repository root). Vercel builds `frontend/dist`, deploys `api/index.py` on Python `3.12`, and exposes both the React UI and `/api/health` on the same domain.
+
+*(Optional split-hosting Docker files `Dockerfile` and `render.yaml` are also retained if you later host the backend on Render/Railway.)*

@@ -1,0 +1,14 @@
+.git
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.vscode/
+.env
+.env.*
+!.env.example
+notebooks/
+reports/
+data/OnlineRetail.csv
+frontend/node_modules/
+frontend/dist/

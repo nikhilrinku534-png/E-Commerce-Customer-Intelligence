@@ -1,0 +1,3 @@
+-r requirements.txt
+mlxtend==0.25.0
+plotly==7.2.0
